@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة اختبارات البنية التحتية لتكنولوجيا المعلومات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc; /* Slate 50 */
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7); /* Slate 800 with opacity */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .option-label {
+            transition: all 0.2s ease-in-out;
+        }
+        input[type="radio"]:checked + .option-label {
+            background-color: #4f46e5; /* Indigo 600 */
+            border-color: #6366f1; /* Indigo 500 */
+        }
+        /* Custom Scrollbar for review section */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Header -->
+    <header class="w-full max-w-4xl flex justify-between items-center mb-8 px-4">
+        <div class="flex items-center gap-3">
+            <svg class="w-8 h-8 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            <h1 class="text-2xl font-bold tracking-wide">منصة الاختبارات الأكاديمية</h1>
+        </div>
+        <div class="text-sm text-slate-400 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
+            بنك الـ 100 سؤال
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-4xl glass-panel rounded-2xl shadow-2xl overflow-hidden relative">
+        
+        <!-- Screen 1: Setup Exam -->
+        <div id="setup-screen" class="p-8 md:p-12">
+            <h2 class="text-3xl font-bold mb-6 text-center text-indigo-400">إعداد الاختبار</h2>
+            <p class="text-slate-300 text-center mb-8">حدد تفضيلاتك للبدء في الاختبار المستمد من المنهج وبنك الأسئلة المعتمد.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Mode Selection -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-slate-300">نظام الاختبار</label>
+                    <select id="exam-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-indigo-500">
+                        <option value="exam">امتحان بوقت (دقيقة لكل سؤال)</option>
+                        <option value="practice">وضع التدريب (بدون وقت)</option>
+                    </select>
+                </div>
+                
+                <!-- Question Type -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-slate-300">نوع الأسئلة</label>
+                    <select id="question-type" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-indigo-500">
+                        <option value="mixed">مختلط (MCQ + صح وغلط)</option>
+                        <option value="mcq">اختيار من متعدد (MCQ) فقط</option>
+                        <option value="tf">صح وغلط فقط</option>
+                    </select>
+                </div>
+
+                <!-- Lecture Filter -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-slate-300">الموضوع / الوحدة</label>
+                    <select id="lecture-filter" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-indigo-500">
+                        <option value="all">جميع المواضيع (شامل)</option>
+                        <option value="البنية التحتية">البنية التحتية والحوسبة السحابية</option>
+                        <option value="الشبكات">الشبكات ونقل البيانات</option>
+                        <option value="المكونات المادية">المكونات المادية (Hardware)</option>
+                        <option value="البرمجيات">البرمجيات ونظم التشغيل</option>
+                    </select>
+                </div>
+
+                <!-- Number of Questions -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-slate-300">عدد الأسئلة في الاختبار</label>
+                    <select id="question-count" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-indigo-500">
+                        <option value="20">20 سؤال</option>
+                        <option value="30">30 سؤال</option>
+                        <option value="50">50 سؤال</option>
+                        <option value="100">كل الأسئلة المتاحة (حتى 100)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-10">
+                <button onclick="startExam()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-12 rounded-xl shadow-lg shadow-indigo-500/30 transition-all transform hover:scale-105 flex items-center gap-2">
+                    بدء الاختبار الآن
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+            
+            <div id="setup-error" class="hidden mt-4 text-center text-red-400 bg-red-900/30 p-2 rounded">
+                لا توجد أسئلة تطابق هذه الفلاتر، يرجى تغيير الإعدادات.
+            </div>
+        </div>
+
+        <!-- Screen 2: Active Exam -->
+        <div id="exam-screen" class="hidden flex flex-col h-full min-h-[500px]">
+            <!-- Exam Header: Progress & Timer -->
+            <div class="bg-slate-900/80 p-4 border-b border-slate-700 flex justify-between items-center">
+                <div class="flex items-center gap-4 w-1/2">
+                    <span id="question-counter" class="text-indigo-400 font-bold">سؤال 1 / 20</span>
+                    <div class="w-full bg-slate-700 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-300" style="width: 5%"></div>
+                    </div>
+                </div>
+                <div id="timer-display" class="flex items-center gap-2 text-rose-400 font-mono text-xl font-bold bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="time-left">00:00</span>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="p-6 md:p-10 flex-grow">
+                <div class="mb-2">
+                    <span id="question-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded bg-indigo-900 text-indigo-300 border border-indigo-700">MCQ</span>
+                </div>
+                <h3 id="question-text" class="text-xl md:text-2xl font-semibold leading-relaxed mb-8">
+                    نص السؤال يظهر هنا؟
+                </h3>
+
+                <!-- Options -->
+                <div id="options-container" class="space-y-4">
+                    <!-- Options injected via JS -->
+                </div>
+            </div>
+
+            <!-- Exam Footer: Navigation -->
+            <div class="bg-slate-800/50 p-4 border-t border-slate-700 flex justify-between items-center">
+                <button id="btn-prev" onclick="navigate(-1)" class="px-6 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors">السابق</button>
+                
+                <div id="warning-msg" class="text-amber-400 text-sm hidden">يرجى اختيار إجابة أولاً</div>
+
+                <button id="btn-next" onclick="navigate(1)" class="px-6 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">التالي</button>
+                <button id="btn-submit" onclick="finishExam()" class="hidden px-6 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors shadow-lg shadow-emerald-600/30">إنهاء الاختبار</button>
+            </div>
+        </div>
+
+        <!-- Screen 3: Results -->
+        <div id="result-screen" class="hidden p-8 md:p-12 text-center">
+            <h2 class="text-3xl font-bold mb-2 text-white">نتيجة الاختبار</h2>
+            <p id="result-message" class="text-slate-400 mb-8">تم إنهاء الاختبار بنجاح!</p>
+
+            <div class="flex flex-col md:flex-row justify-center items-center gap-8 mb-10">
+                <!-- Score Circle -->
+                <div class="relative w-40 h-40 flex items-center justify-center rounded-full border-8 border-slate-700 bg-slate-800 shadow-inner">
+                    <div id="score-circle-border" class="absolute inset-0 rounded-full border-8 border-transparent"></div>
+                    <div class="text-center z-10">
+                        <span id="final-percentage" class="text-4xl font-black text-white">85%</span>
+                        <p class="text-xs text-slate-400 mt-1">نسبة النجاح</p>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center gap-4 w-48 text-right">
+                        <div class="bg-emerald-500/20 p-2 rounded-lg">
+                            <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-400">إجابات صحيحة</p>
+                            <p id="correct-count" class="text-xl font-bold text-emerald-400">15</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center gap-4 w-48 text-right">
+                        <div class="bg-rose-500/20 p-2 rounded-lg">
+                            <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-400">إجابات خاطئة</p>
+                            <p id="wrong-count" class="text-xl font-bold text-rose-400">5</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center gap-4">
+                <button onclick="showReview()" class="bg-slate-700 hover:bg-slate-600 border border-slate-600 text-white py-3 px-6 rounded-xl transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    مراجعة الإجابات
+                </button>
+                <button onclick="resetApp()" class="bg-indigo-600 hover:bg-indigo-500 text-white py-3 px-6 rounded-xl transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    امتحان جديد
+                </button>
+            </div>
+        </div>
+
+        <!-- Screen 4: Review Answers -->
+        <div id="review-screen" class="hidden flex flex-col h-full max-h-[80vh]">
+            <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-900 sticky top-0 z-10">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    مراجعة الإجابات والشرح
+                </h2>
+                <button onclick="goBackToResults()" class="text-slate-400 hover:text-white transition-colors bg-slate-800 p-2 rounded-lg border border-slate-700">
+                    عودة للنتيجة
+                </button>
+            </div>
+            
+            <div id="review-container" class="p-6 overflow-y-auto space-y-6 flex-grow">
+                <!-- Review items injected here -->
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="mt-8 text-center text-slate-500 text-sm">
+        تم بناء النظام بناءً على المقررات والأسئلة الأكاديمية المرفقة - بنك الـ 100 سؤال &copy; 2026
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. DATA: 100 QUESTIONS BANK
+        // ==========================================
+        const questionBank = [
+            // --- قسم البنية التحتية والحوسبة السحابية (25 سؤال) ---
+            { id: 1, type: "mcq", lecture: "البنية التحتية", question: "أي نوع من البنية التحتية تمتلك فيها المؤسسة كل مكونات تكنولوجيا المعلومات وتديرها بنفسها داخلياً؟", options: ["البنية التحتية السحابية", "البنية التحتية التقليدية", "البنية التحتية المختلطة", "البنية التحتية اللاسلكية"], correct: "البنية التحتية التقليدية", explanation: "البنية التحتية التقليدية (On-Premises) تتطلب مساحة مادية وتكلفة عالية لأن المؤسسة تمتلك وتدير كل شيء بنفسها." },
+            { id: 2, type: "mcq", lecture: "البنية التحتية", question: "خدمة تتيح للمستخدم استخدام البرامج مباشرة عبر الإنترنت دون تنزيلها أو تثبيتها على الجهاز:", options: ["IaaS (البنية التحتية كخدمة)", "PaaS (المنصة كخدمة)", "SaaS (البرمجيات كخدمة)", "DaaS (البيانات كخدمة)"], correct: "SaaS (البرمجيات كخدمة)", explanation: "مثل Google Drive و Zoom، خدمة SaaS توفر البرمجيات جاهزة للاستخدام عبر المتصفح." },
+            { id: 3, type: "tf", lecture: "البنية التحتية", question: "البنية التحتية المختلطة (Hybrid) تجمع بين البنية المحلية والبنية السحابية معاً.", options: ["صح", "خطأ"], correct: "صح", explanation: "البنية المختلطة تحقق مرونة أكبر بتوزيع أعباء العمل بين السحابة العامة والخوادم المحلية." },
+            { id: 4, type: "mcq", lecture: "البنية التحتية", question: "من مميزات البنية التحتية التقليدية:", options: ["مرونة لا محدودة", "توفر مستوى عالٍ من الأمان والتحكم المباشر", "عدم الحاجة لصيانة", "لا تتطلب مساحة مادية"], correct: "توفر مستوى عالٍ من الأمان والتحكم المباشر", explanation: "نظراً لأن المؤسسة تمتلك كل الأجهزة داخلياً، يكون التحكم والأمان المباشر في أعلى مستوياته، ولكنها مكلفة." },
+            { id: 5, type: "mcq", lecture: "البنية التحتية", question: "أي من التالي يعتبر مثالاً على خدمة SaaS؟", options: ["Google App Engine", "Amazon Web Services", "Zoom و Google Drive", "Windows Server"], correct: "Zoom و Google Drive", explanation: "خدمات SaaS تقدم تطبيقات جاهزة للاستخدام للمستهلك النهائي عبر الإنترنت." },
+            { id: 6, type: "mcq", lecture: "البنية التحتية", question: "خدمة PaaS (المنصة كخدمة) موجهة بشكل أساسي لـ:", options: ["المستخدمين العاديين", "المطورين (Developers)", "مسؤولي الشبكات", "المحاسبين"], correct: "المطورين (Developers)", explanation: "توفر PaaS بيئة متكاملة للمطورين لبرمجة وبناء التطبيقات دون القلق بشأن إعداد البنية التحتية." },
+            { id: 7, type: "mcq", lecture: "البنية التحتية", question: "مقدمو خدمات الحوسبة السحابية مثل AWS و Google Compute Engine يقدمون خدمة:", options: ["SaaS", "PaaS", "IaaS", "CaaS"], correct: "IaaS", explanation: "خدمة IaaS (البنية التحتية كخدمة) توفر موارد مثل الخوادم والتخزين والشبكات الافتراضية." },
+            { id: 8, type: "tf", lecture: "البنية التحتية", question: "في نموذج IaaS، يكون المستخدم مسؤولاً عن إدارة التطبيقات والبيانات ونظام التشغيل.", options: ["صح", "خطأ"], correct: "صح", explanation: "في IaaS، يوفر المزود الهاردوير الأساسي، بينما يدير المستخدم نظام التشغيل والتطبيقات." },
+            { id: 9, type: "tf", lecture: "البنية التحتية", question: "البنية التحتية السحابية غير قابلة للتوسع وتعتبر صلبة جداً مقارنة بالتقليدية.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "البنية التحتية السحابية تتميز بالمرونة العالية والقابلية للتوسع (Scalability) بشكل فوري." },
+            { id: 10, type: "mcq", lecture: "البنية التحتية", question: "أي من المكونات التالية لا يعتبر من مكونات البنية التحتية لتكنولوجيا المعلومات؟", options: ["المكونات المادية (Hardware)", "الأفراد والكوادر البشرية", "البرمجيات", "مكاتب الإدارة"], correct: "مكاتب الإدارة", explanation: "البنية التحتية التقنية تشمل الهاردوير، السوفتوير، الشبكات، قواعد البيانات، والكوادر التقنية المساعدة." },
+            { id: 11, type: "tf", lecture: "البنية التحتية", question: "الحوسبة السحابية تلغي تماماً حاجة المؤسسات لامتلاك أي بنية تحتية محلية مهما كان حجمها.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "بعض المؤسسات تحتاج لبنية تحتية محلية (أو مختلطة) لأسباب أمنية وقانونية أو لمتطلبات تشغيلية خاصة." },
+            { id: 12, type: "mcq", lecture: "البنية التحتية", question: "من عيوب البنية التحتية المختلطة (Hybrid):", options: ["نقص المرونة", "الاعتماد الكامل على الإنترنت", "التعقيد في الإدارة والتكلفة المرتفعة", "بطء الاستجابة دائماً"], correct: "التعقيد في الإدارة والتكلفة المرتفعة", explanation: "تتطلب إدارة البنية المختلطة مهارات عالية للتنسيق بين البيئة المحلية والسحابية، مما يزيد التكلفة والتعقيد." },
+            { id: 13, type: "tf", lecture: "البنية التحتية", question: "قواعد البيانات (Databases) تعتبر جزءاً لا يتجزأ من مكونات البنية التحتية لتكنولوجيا المعلومات.", options: ["صح", "خطأ"], correct: "صح", explanation: "قواعد البيانات ضرورية لتنظيم وحفظ واسترجاع بيانات المؤسسة وهي ركن أساسي في البنية التحتية." },
+            { id: 14, type: "mcq", lecture: "البنية التحتية", question: "ما الذي يميز البيئة السحابية عن التقليدية فيما يخص التكلفة؟", options: ["التكلفة السحابية تدفع مقدماً لسنوات", "السحابة تعتمد على الدفع حسب الاستخدام (Pay-as-you-go)", "السحابة دائماً مجانية", "السحابة تزيد من تكاليف الصيانة الداخلية"], correct: "السحابة تعتمد على الدفع حسب الاستخدام (Pay-as-you-go)", explanation: "السحابة تحول التكاليف الرأسمالية (شراء أجهزة) إلى تكاليف تشغيلية (دفع مقابل ما تستخدمه فقط)." },
+            { id: 15, type: "mcq", lecture: "البنية التحتية", question: "من أمثلة خدمة PaaS:", options: ["Google Drive", "Windows Azure", "Google Compute Engine", "Microsoft Word"], correct: "Windows Azure", explanation: "Windows Azure (في بعض خدماته) و Google App Engine يمثلان منصة كخدمة للمطورين." },
+            { id: 16, type: "tf", lecture: "البنية التحتية", question: "لا تتطلب خدمات SaaS أي عملية تثبيت (Installation) معقدة على أجهزة المستخدمين.", options: ["صح", "خطأ"], correct: "صح", explanation: "لأنها تعمل مباشرة من خلال متصفح الإنترنت." },
+            { id: 17, type: "mcq", lecture: "البنية التحتية", question: "بناء بنية تحتية تقليدية يتطلب:", options: ["دفع اشتراك شهري فقط", "شراء خوادم، وتوفير مساحات مادية، وتعيين فريق صيانة", "اتصال إنترنت فقط", "عدم الحاجة لأي برمجيات"], correct: "شراء خوادم، وتوفير مساحات مادية، وتعيين فريق صيانة", explanation: "البنية التقليدية (On-Premises) تحتاج إلى استثمار ضخم مقدماً لشراء وتجهيز المقرات والأجهزة." },
+            { id: 18, type: "tf", lecture: "البنية التحتية", question: "تعد تكلفة الصيانة المستمرة من أبرز عيوب البنية التحتية السحابية.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "تكلفة الصيانة المستمرة من عيوب البنية التحتية التقليدية، أما في السحابية فالمزود هو من يتولى الصيانة." },
+            { id: 19, type: "mcq", lecture: "البنية التحتية", question: "الاعتمادية العالية والمرونة (Scalability) وتوفير التكاليف المبدئية هي من مميزات:", options: ["الشبكات المحلية فقط", "البنية التحتية التقليدية", "البنية التحتية السحابية", "الحواسيب الشخصية"], correct: "البنية التحتية السحابية", explanation: "هذه هي السمات الأساسية التي تدفع الشركات للانتقال للحوسبة السحابية." },
+            { id: 20, type: "tf", lecture: "البنية التحتية", question: "تتطلب البنية التحتية التقليدية وقت أطول لزيادة السعة الاستيعابية مقارنة بالسحابية.", options: ["صح", "خطأ"], correct: "صح", explanation: "في التقليدية ستحتاج لشراء أجهزة جديدة وتركيبها، بينما في السحابية يمكنك زيادة السعة بضغطة زر." },
+            { id: 21, type: "mcq", lecture: "البنية التحتية", question: "أي خدمة تعفي المؤسسة بالكامل من إدارة الخوادم ونظم التشغيل والبرمجيات الوسيطة؟", options: ["IaaS", "PaaS", "SaaS", "جميع ما سبق"], correct: "SaaS", explanation: "في خدمة SaaS، المستخدم يستخدم التطبيق فقط دون أي تدخل في البنية التحتية أو نظام التشغيل." },
+            { id: 22, type: "tf", lecture: "البنية التحتية", question: "البنية التحتية هي حلقة الوصل التي تمكن تطبيقات الأعمال من العمل بكفاءة لخدمة المؤسسة.", options: ["صح", "خطأ"], correct: "صح", explanation: "بدون أجهزة وشبكات وقواعد بيانات (بنية تحتية) لن تعمل البرمجيات والتطبيقات." },
+            { id: 23, type: "mcq", lecture: "البنية التحتية", question: "ما هو التحدي الأكبر الذي قد يواجه المؤسسات عند الاعتماد الكلي على السحابة؟", options: ["زيادة سرعة الأجهزة", "انقطاع الإنترنت أو مخاطر الخصوصية وأمن البيانات المودعة بالخارج", "توفير مساحات مكتبية", "سهولة الاستخدام"], correct: "انقطاع الإنترنت أو مخاطر الخصوصية وأمن البيانات المودعة بالخارج", explanation: "الاعتماد على طرف ثالث يثير تحديات تخص الأمن والاعتماد الكلي على اتصال الإنترنت." },
+            { id: 24, type: "tf", lecture: "البنية التحتية", question: "مزودو خدمات السحابة (Cloud Providers) مسؤولون عن الأمان الفيزيائي لمراكز البيانات التابعة لهم.", options: ["صح", "خطأ"], correct: "صح", explanation: "المزود (مثل جوجل أو أمازون) يتولى حماية المباني والخوادم مادياً." },
+            { id: 25, type: "mcq", lecture: "البنية التحتية", question: "المصطلح On-Premises يشير إلى:", options: ["البنية التحتية السحابية", "البنية التحتية المحلية (التقليدية)", "تطبيقات الهواتف الذكية", "الشبكات واسعة النطاق"], correct: "البنية التحتية المحلية (التقليدية)", explanation: "مصطلح On-Premises يعني أن الأنظمة والخوادم موجودة داخل مقرات الشركة." },
+
+            // --- قسم الشبكات وطرق النقل والطوبولوجيا (30 سؤال) ---
+            { id: 26, type: "tf", lecture: "الشبكات", question: "البوابة (Gateway) تعتبر أكثر تعقيدا من المحولات وأجهزة التوجيه.", options: ["صح", "خطأ"], correct: "صح", explanation: "البوابة تستخدم للربط بين شبكات ذات بروتوكولات أو هياكل مختلفة تماماً." },
+            { id: 27, type: "tf", lecture: "الشبكات", question: "في وضع الازدواج الكامل (Full-Duplex)، لا يمكن إرسال البيانات واستقبالها في نفس الوقت.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "في الـ Full-Duplex يمكن الإرسال والاستقبال معاً في نفس الوقت، كالمكالمات الهاتفية." },
+            { id: 28, type: "tf", lecture: "الشبكات", question: "الموجه (Router) يمكنه توجيه البيانات بين الشبكات باستخدام عنوان IP.", options: ["صح", "خطأ"], correct: "صح", explanation: "الموجه يعمل في الطبقة الثالثة ويعتمد على IP للربط بين الشبكات المختلفة." },
+            { id: 29, type: "tf", lecture: "الشبكات", question: "جهاز إعادة الإرسال (Repeater) يربط شبكتين مختلفتين.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "جهاز إعادة الإرسال يستخدم لتقوية الإشارة وتمديد نفس الشبكة، وليس لربط شبكات مختلفة." },
+            { id: 30, type: "tf", lecture: "الشبكات", question: "الطوبولوجيا الخطية (Bus) تعتمد على كابل واحد مشترك بين جميع الأجهزة.", options: ["صح", "خطأ"], correct: "صح", explanation: "تعتمد على كابل مركزي (Backbone)، وإذا تعطل تتعطل الشبكة بالكامل." },
+            { id: 31, type: "tf", lecture: "الشبكات", question: "في الطوبولوجيا النجمية (Star)، تعطل المحور المركزي (Hub) لا يؤثر على الشبكة.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "المركز (Hub/Switch) هو قلب الشبكة النجمية، تعطله يوقف الشبكة كلها." },
+            { id: 32, type: "mcq", lecture: "الشبكات", question: "طريقة نقل بيانات يكون الاتصال فيها في اتجاه واحد فقط، ولا يمكن التأكد من وصول البيانات:", options: ["النقل المفرد (Simplex)", "النقل نصف المزدوج (Half-Duplex)", "النقل المزدوج الكامل (Full-Duplex)", "النقل العشوائي"], correct: "النقل المفرد (Simplex)", explanation: "مثل التلفزيون أو الراديو، الاتصال في اتجاه واحد فقط." },
+            { id: 33, type: "mcq", lecture: "الشبكات", question: "طوبولوجيا شبكات تعتمد على كابل دائري مغلق، وتنتقل فيه البيانات في اتجاه واحد باستخدام (Token):", options: ["الطوبولوجيا النجمية (Star)", "الطوبولوجيا الحلقية (Ring)", "الطوبولوجيا الخطية (Bus)", "الطوبولوجيا الشجرية (Tree)"], correct: "الطوبولوجيا الحلقية (Ring)", explanation: "البيانات تمر في حلقة مغلقة، والجهاز الذي يمتلك العلامة (Token) هو من يحق له الإرسال." },
+            { id: 34, type: "mcq", lecture: "الشبكات", question: "أي جهاز يعمل على فحص الأخطاء قبل توجيه البيانات؟", options: ["Hub", "Switch (المحول)", "Repeater", "Cable"], correct: "Switch (المحول)", explanation: "المحول (Switch) جهاز ذكي يفحص الإطارات قبل توجيهها للوجهة الصحيحة." },
+            { id: 35, type: "tf", lecture: "الشبكات", question: "في الطوبولوجيا الترابطية (Mesh)، يمكن توصيل أي عقدة مباشرة ببقية العقد.", options: ["صح", "خطأ"], correct: "صح", explanation: "في الـ Mesh، الأجهزة متصلة ببعضها بمسارات متعددة، مما يوفر اعتمادية عالية." },
+            { id: 36, type: "tf", lecture: "الشبكات", question: "المحور (Hub) يعمل على تعزيز الإشارة وتحسين سرعة الشبكة.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "المحور (Hub) جهاز غبي يقوم بتوزيع البيانات لجميع المنافذ مما قد يسبب بطء واختناق، ولا يعزز الإشارة." },
+            { id: 37, type: "tf", lecture: "الشبكات", question: "جهاز التوجيه (Router) يستخدم لتوجيه الحزم بناءً على عنوان MAC.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "الراوتر يعتمد على عناوين الـ IP، بينما المحول (Switch) هو من يعتمد على عنوان MAC." },
+            { id: 38, type: "mcq", lecture: "الشبكات", question: "من عيوب الطوبولوجيا الترابطية (Mesh):", options: ["انقطاع الاتصال بسهولة", "تكلفة عالية وتعقيد في التركيب", "الاعتماد على محور مركزي", "بطء نقل البيانات"], correct: "تكلفة عالية وتعقيد في التركيب", explanation: "بسبب الكم الكبير من الكابلات والمسارات المطلوبة لربط كل جهاز بالآخر." },
+            { id: 39, type: "mcq", lecture: "الشبكات", question: "طريقة النقل نصف المزدوج (Half-Duplex) تعني:", options: ["إرسال في اتجاه واحد فقط للأبد", "إرسال واستقبال في نفس الوقت", "انتقال البيانات في الاتجاهين ولكن ليس في نفس الوقت", "نقل البيانات لاسلكياً فقط"], correct: "انتقال البيانات في الاتجاهين ولكن ليس في نفس الوقت", explanation: "مثل أجهزة اللاسلكي (Walkie-Talkie)، تتحدث فتنتظر ثم تسمع." },
+            { id: 40, type: "tf", lecture: "الشبكات", question: "في الطوبولوجيا الشجرية (Tree)، هناك نقطة مركزية توصل بين العقد.", options: ["صح", "خطأ"], correct: "صح", explanation: "تجمع الطوبولوجيا الشجرية بين خصائص النجمية والخطية وتتفرع من نقطة جذر." },
+            { id: 41, type: "tf", lecture: "الشبكات", question: "في الشبكات ذات الطوبولوجيا الحلقية (Ring)، لا يمكن إضافة عقد جديدة بسهولة.", options: ["صح", "خطأ"], correct: "صح", explanation: "إضافة أو إزالة جهاز يتطلب قطع الحلقة مما قد يوقف الشبكة مؤقتاً." },
+            { id: 42, type: "mcq", lecture: "الشبكات", question: "أي من الطوبولوجيات التالية تجمع بين أكثر من نوع (مثلاً Star و Bus معاً)؟", options: ["Hybrid (الهجينة)", "Mesh (الترابطية)", "Ring (الحلقية)", "Token Ring"], correct: "Hybrid (الهجينة)", explanation: "الطوبولوجيا الهجينة تتكون من دمج نوعين أو أكثر لتكوين شبكة كبيرة ومرنة." },
+            { id: 43, type: "mcq", lecture: "الشبكات", question: "شبكة تغطي منطقة جغرافية واسعة مثل مدينة أو دولة، تسمى:", options: ["LAN", "PAN", "WAN", "MAN"], correct: "WAN", explanation: "الـ WAN (Wide Area Network) تستخدم لربط مسافات جغرافية بعيدة." },
+            { id: 44, type: "tf", lecture: "الشبكات", question: "شبكة LAN مخصصة للمسافات القصيرة داخل مبنى أو مكتب واحد.", options: ["صح", "خطأ"], correct: "صح", explanation: "LAN (Local Area Network) هي الشبكة المحلية المحدودة جغرافياً." },
+            { id: 45, type: "mcq", lecture: "الشبكات", question: "في حالة تعطل أحد الكابلات الفرعية في الطوبولوجيا النجمية (Star):", options: ["تتعطل الشبكة كلها", "يستمر باقي الأجهزة في العمل ويتعطل الجهاز المتصل بالكابل فقط", "يتحول المركز إلى وضع الإيقاف", "يزيد سرعة باقي الأجهزة"], correct: "يستمر باقي الأجهزة في العمل ويتعطل الجهاز المتصل بالكابل فقط", explanation: "كل جهاز له كابل مستقل متصل بالمركز، مما يسهل اكتشاف العطل وعزله." },
+            { id: 46, type: "mcq", lecture: "الشبكات", question: "ما هي الوظيفة الأساسية للـ Modem؟", options: ["تخزين البيانات", "تحويل الإشارات الرقمية إلى تناظرية والعكس لنقلها عبر خطوط الهاتف", "توجيه البيانات باستخدام MAC Address", "تبريد الشبكة"], correct: "تحويل الإشارات الرقمية إلى تناظرية والعكس لنقلها عبر خطوط الهاتف", explanation: "المودم (Modulation/Demodulation) يقوم بترجمة الإشارات بين الشبكات التناظرية والرقمية." },
+            { id: 47, type: "tf", lecture: "الشبكات", question: "استخدام تقنية Token يمنع تصادم البيانات (Data Collision) في الطوبولوجيا الحلقية.", options: ["صح", "خطأ"], correct: "صح", explanation: "لأن الجهاز المسموح له بالإرسال هو فقط من يمتلك الـ Token في تلك اللحظة." },
+            { id: 48, type: "mcq", lecture: "الشبكات", question: "من مميزات طريقة النقل Full-Duplex:", options: ["أقل تكلفة من Simplex", "أكثر كفاءة واسرع لعدم وجود انتظار بين الإرسال والاستقبال", "لا يتأكد من وصول البيانات", "يستخدم كابل واحد للجميع"], correct: "أكثر كفاءة واسرع لعدم وجود انتظار بين الإرسال والاستقبال", explanation: "تتيح اتصال ثنائي الاتجاه متزامن." },
+            { id: 49, type: "tf", lecture: "الشبكات", question: "الـ Switch أفضل من الـ Hub في إدارة الشبكات المحلية لأنه يقلل من تصادم البيانات.", options: ["صح", "خطأ"], correct: "صح", explanation: "لأن المحول يرسل البيانات للمنفذ المقصود فقط بناءً على عنوان MAC بدلاً من إرسالها للجميع." },
+            { id: 50, type: "mcq", lecture: "الشبكات", question: "ما هو أفضل وصف للطوبولوجيا الشجرية (Tree)؟", options: ["تعتمد على Token", "تتكون من جذر وتتفرع منه مستويات متعددة تشبه فروع الشجرة", "كل جهاز متصل بكل الأجهزة الأخرى", "أرخص وأبسط أنواع الشبكات"], correct: "تتكون من جذر وتتفرع منه مستويات متعددة تشبه فروع الشجرة", explanation: "تسمى أيضاً بالشبكة الهرمية وتستخدم لتوسيع الشبكات النجمية." },
+            { id: 51, type: "tf", lecture: "الشبكات", question: "في الطوبولوجيا الخطية، كلما زاد عدد الأجهزة زادت كفاءة وسرعة الشبكة.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "بالعكس، زيادة عدد الأجهزة في الـ Bus تزيد من احتمالية التصادم وتقلل السرعة." },
+            { id: 52, type: "mcq", lecture: "الشبكات", question: "جهاز يستخدم لربط عدة أجهزة في شبكة محلية ولكنه يعتمد على الإذاعة (Broadcasting) لكل المنافذ:", options: ["Router", "Switch", "Hub", "Gateway"], correct: "Hub", explanation: "الـ Hub لا يميز بين الأجهزة ويرسل الإشارة لجميع المنافذ بلا استثناء." },
+            { id: 53, type: "tf", lecture: "الشبكات", question: "عنوان IP يعتبر عنوان منطقي يتغير بتغير الشبكة، بينما MAC Address عنوان فيزيائي ثابت.", options: ["صح", "خطأ"], correct: "صح", explanation: "عنوان الماك يكون محفوراً على كارت الشبكة (NIC) من المصنع، بينما IP يعين من الشبكة." },
+            { id: 54, type: "mcq", lecture: "الشبكات", question: "إذا كانت المؤسسة تحتاج لشبكة ذات اعتمادية قصوى ولا تهمها التكلفة العالية، فأي طوبولوجيا تختار؟", options: ["Bus", "Star", "Mesh", "Ring"], correct: "Mesh", explanation: "توفر مسارات متعددة، فإذا انقطع كابل لا تتأثر الشبكة لوجود بدائل." },
+            { id: 55, type: "tf", lecture: "الشبكات", question: "شبكة PAN تستخدم لربط الأجهزة الشخصية للمستخدم في نطاق بضعة أمتار.", options: ["صح", "خطأ"], correct: "صح", explanation: "مثل استخدام البلوتوث لربط السماعة بالهاتف، وتسمى Personal Area Network." },
+
+            // --- قسم المكونات المادية (الهاردوير) (25 سؤال) ---
+            { id: 56, type: "mcq", lecture: "المكونات المادية", question: "أي من الشركات التالية تعد من أشهر مصنعي اللوحات الأم (Motherboards)؟", options: ["Intel", "ASUS", "Microsoft", "Apple"], correct: "ASUS", explanation: "شركة ASUS من رواد تصنيع اللوحات الأم عالمياً." },
+            { id: 57, type: "mcq", lecture: "المكونات المادية", question: "أي من الشركات التالية تعد من أشهر مصنعي المعالجات (CPU)؟", options: ["MSI", "Gigabyte", "Intel", "Dell"], correct: "Intel", explanation: "Intel مع AMD هما العمالقة في سوق المعالجات." },
+            { id: 58, type: "mcq", lecture: "المكونات المادية", question: "أي من المنافذ يستخدم للاتصال اللاسلكي قصير المدى حتى 10 أمتار؟", options: ["USB", "Bluetooth", "Parallel Port", "Infrared"], correct: "Bluetooth", explanation: "تقنية البلوتوث تعتمد على موجات الراديو القصيرة المدى للاتصال." },
+            { id: 59, type: "mcq", lecture: "المكونات المادية", question: "أي من مكونات وحدة المعالجة المركزية يستخدم لتخزين البيانات مؤقتاً أثناء المعالجة بسرعة فائقة؟", options: ["ALU", "المسجلات (Registers)", "وحدة التحكم (CU)", "الذاكرة العشوائية"], correct: "المسجلات (Registers)", explanation: "المسجلات هي وحدات التخزين الأسرع والأصغر على الإطلاق وتوجد داخل المعالج نفسه." },
+            { id: 60, type: "mcq", lecture: "المكونات المادية", question: "أي من الأجهزة التالية يعد من وحدات الإدخال؟", options: ["الطابعة", "الشاشة", "لوحة المفاتيح", "السماعات"], correct: "لوحة المفاتيح", explanation: "تستخدم لإدخال النصوص والأوامر للنظام." },
+            { id: 61, type: "mcq", lecture: "المكونات المادية", question: "أي من الأجهزة التالية يعد من وحدات الإخراج؟", options: ["الماوس", "الميكروفون", "الماسح الضوئي", "الشاشة"], correct: "الشاشة", explanation: "تعرض النتائج والبيانات للمستخدم." },
+            { id: 62, type: "mcq", lecture: "المكونات المادية", question: "أي وحدة مسؤولة عن التحكم في تنفيذ العمليات وتنظيم تدفق البيانات داخل الحاسوب؟", options: ["وحدة الحساب والمنطق (ALU)", "وحدة التخزين", "وحدة التحكم (Control Unit)", "القرص الصلب"], correct: "وحدة التحكم (Control Unit)", explanation: "بمثابة المايسترو الذي يدير حركة البيانات وتفسير الأوامر داخل المعالج." },
+            { id: 63, type: "mcq", lecture: "المكونات المادية", question: "ما الوظيفة الرئيسية لوحدة الحساب والمنطق (ALU)؟", options: ["تخزين الملفات نهائياً", "إجراء العمليات الحسابية والمنطقية", "عرض البيانات", "نقل البيانات للشبكة"], correct: "إجراء العمليات الحسابية والمنطقية", explanation: "هي الجزء المسؤول عن العمليات الرياضية (جمع، طرح) والمنطقية (مقارنات)." },
+            { id: 64, type: "tf", lecture: "المكونات المادية", question: "تعد الطابعة والماسح الضوئي معاً وحدات إخراج فقط.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "الماسح الضوئي (Scanner) وحدة إدخال، بينما الطابعة وحدة إخراج." },
+            { id: 65, type: "tf", lecture: "المكونات المادية", question: "منفذ الأشعة تحت الحمراء (Infrared) لا يحتاج لتوجيه مباشر (Line of Sight) لنقل البيانات.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "الأشعة تحت الحمراء تحتاج إلى توجيه مباشر ولا تخترق الجدران." },
+            { id: 66, type: "mcq", lecture: "المكونات المادية", question: "اللوحة الأم (Motherboard) مسؤولة عن:", options: ["تخزين البيانات للابد", "ربط جميع المكونات المادية ببعضها والسماح لها بالتواصل", "تشغيل الشبكة السحابية", "عرض الرسومات فقط"], correct: "ربط جميع المكونات المادية ببعضها والسماح لها بالتواصل", explanation: "هي العمود الفقري للحاسب حيث تتركب عليها كل القطع." },
+            { id: 67, type: "mcq", lecture: "المكونات المادية", question: "أحد أجهزة الإخراج المستخدمة لعرض العروض التقديمية على شاشة كبيرة:", options: ["الميكروفون", "جهاز العرض (Data Show)", "القرص المرن", "لوحة اللمس"], correct: "جهاز العرض (Data Show)", explanation: "جهاز العرض البروجيكتور يستخدم كشاشة إخراج كبيرة." },
+            { id: 68, type: "tf", lecture: "المكونات المادية", question: "سرعة المعالج تقاس بوحدة الهيرتز (Hertz).", options: ["صح", "خطأ"], correct: "صح", explanation: "الجيجا هيرتز (GHz) هي الوحدة الشائعة لقياس سرعة وعدد دورات المعالج." },
+            { id: 69, type: "mcq", lecture: "المكونات المادية", question: "ذاكرة تفقد محتوياتها بمجرد انقطاع التيار الكهربائي:", options: ["ROM", "القرص الصلب", "RAM (الذاكرة العشوائية)", "الفلاش ميموري"], correct: "RAM (الذاكرة العشوائية)", explanation: "ذاكرة RAM هي ذاكرة متطايرة (Volatile) تخزن البيانات بشكل مؤقت أثناء تشغيل الجهاز." },
+            { id: 70, type: "tf", lecture: "المكونات المادية", question: "ذاكرة ROM هي ذاكرة قراءة فقط ولا تفقد بياناتها بانقطاع الكهرباء.", options: ["صح", "خطأ"], correct: "صح", explanation: "هي ذاكرة دائمة (Non-Volatile) تحتوي على برامج الإقلاع الأساسية من الشركة المصنعة." },
+            { id: 71, type: "mcq", lecture: "المكونات المادية", question: "أي من المنافذ التالية هو الأكثر استخداماً وشيوعاً لربط الأجهزة الطرفية حالياً؟", options: ["Serial Port", "Parallel Port", "USB", "PS/2"], correct: "USB", explanation: "الـ Universal Serial Bus هو المعيار الذهبي لتوصيل الماوس والكيبورد والفلاشات." },
+            { id: 72, type: "tf", lecture: "المكونات المادية", question: "المعالج الدقيق (Microprocessor) يتكون بشكل أساسي من وحدة الحساب والمنطق ووحدة التحكم والمسجلات.", options: ["صح", "خطأ"], correct: "صح", explanation: "هذه هي المكونات الثلاثة الرئيسية لأي معالج." },
+            { id: 73, type: "mcq", lecture: "المكونات المادية", question: "أي من الأجهزة التالية يستخدم لإدخال الصوت للحاسوب؟", options: ["السماعات", "الميكروفون", "الشاشة", "الكاميرا"], correct: "الميكروفون", explanation: "الصوت يدخل عبر الميكروفون (وحدة إدخال) ويخرج عبر السماعات (وحدة إخراج)." },
+            { id: 74, type: "tf", lecture: "المكونات المادية", question: "القرص الصلب (Hard Disk) يعتبر من الذاكرة الرئيسية (Primary Memory).", options: ["صح", "خطأ"], correct: "خطأ", explanation: "القرص الصلب يصنف كذاكرة ثانوية (Secondary Storage) لتخزين البيانات بشكل دائم." },
+            { id: 75, type: "mcq", lecture: "المكونات المادية", question: "جهاز يستخدم لإدخال الصور والمستندات الورقية إلى الحاسوب كملفات رقمية:", options: ["الطابعة", "الماسح الضوئي (Scanner)", "شاشة اللمس", "البلوتوث"], correct: "الماسح الضوئي (Scanner)", explanation: "يحول الوثائق الفيزيائية إلى بيانات رقمية." },
+            { id: 76, type: "tf", lecture: "المكونات المادية", question: "شاشة اللمس (Touch Screen) تصنف كوحدة إدخال وإخراج في نفس الوقت.", options: ["صح", "خطأ"], correct: "صح", explanation: "تعرض البيانات (إخراج) وتستقبل لمسات المستخدم (إدخال)." },
+            { id: 77, type: "mcq", lecture: "المكونات المادية", question: "لنفترض أنك تلعب لعبة فيديو، ما الوحدة المسؤولة عن معالجة وإخراج الرسوميات المعقدة؟", options: ["كارت الصوت", "وحدة المعالجة الرسومية (GPU)", "مزود الطاقة", "الماسح الضوئي"], correct: "وحدة المعالجة الرسومية (GPU)", explanation: "الـ GPU مصمم خصيصاً للتعامل مع العمليات الحسابية الخاصة بالرسوميات والصور." },
+            { id: 78, type: "tf", lecture: "المكونات المادية", question: "مزود الطاقة (Power Supply) يقوم بتحويل التيار المتردد (AC) إلى تيار مستمر (DC) ليناسب القطع الإلكترونية.", options: ["صح", "خطأ"], correct: "صح", explanation: "الحاسب يعمل بالتيار المستمر ذو الفولتية المنخفضة." },
+            { id: 79, type: "mcq", lecture: "المكونات المادية", question: "تقنية تعتمد على المنافذ اللاسلكية وتقوم بنقل البيانات بمجرد تلامس جهازين أو اقترابهما بشدة:", options: ["NFC", "Infrared", "USB-C", "Ethernet"], correct: "NFC", explanation: "تواصل المدى القريب (NFC) يستخدم كثيراً في الدفع بالهواتف." },
+            { id: 80, type: "tf", lecture: "المكونات المادية", question: "سعة التخزين تقاس بوحدات البايت مثل الميجابايت والجيجابايت.", options: ["صح", "خطأ"], correct: "صح", explanation: "البايت (Byte) هو الوحدة الأساسية لقياس مساحة التخزين." },
+
+            // --- قسم البرمجيات ونظم التشغيل وتطبيقات الأعمال (20 سؤال) ---
+            { id: 81, type: "mcq", lecture: "البرمجيات", question: "ما هو الدور الرئيسي للبرمجيات في الحاسوب؟", options: ["زيادة حجم التخزين", "ربط مكونات الحاسوب وإدارته", "تسريع المعالج فقط", "تحسين جودة الشاشة"], correct: "ربط مكونات الحاسوب وإدارته", explanation: "البرمجيات (مثل نظام التشغيل) هي روح الجهاز والمسؤولة عن إدارته." },
+            { id: 82, type: "mcq", lecture: "البرمجيات", question: "أي من المهام التالية لا يُعد من مهام نظام التشغيل؟", options: ["إدارة المعالج", "إدارة الذاكرة", "تصميم البرامج", "إدارة الملفات"], correct: "تصميم البرامج", explanation: "تصميم البرامج من مهام لغات البرمجة والمطورين وليس نظام التشغيل." },
+            { id: 83, type: "mcq", lecture: "البرمجيات", question: "ما الذي يميز نظم التشغيل التفاعلية؟", options: ["تستخدم لغة الآلة", "تمكن المستخدم من التفاعل المباشر مع الحاسوب", "لا تدعم واجهة المستخدم الرسومية", "تعمل فقط على السيرفرات"], correct: "تمكن المستخدم من التفاعل المباشر مع الحاسوب", explanation: "مثل نظام ويندوز، تتيح تفاعل فوري عبر واجهات المستخدم (GUI)." },
+            { id: 84, type: "mcq", lecture: "البرمجيات", question: "من أشهر أنظمة إدارة علاقات العملاء (CRM) والقائم على الحوسبة السحابية:", options: ["Windows", "Salesforce", "MS Paint", "Linux"], correct: "Salesforce", explanation: "Salesforce هو الأشهر عالمياً كنظام CRM سحابي متكامل للمبيعات." },
+            { id: 85, type: "mcq", lecture: "البرمجيات", question: "نظام Microsoft Dynamics CRM يوفر أدوات متكاملة مع بيئة مايكروسوفت مثل:", options: ["Outlook و Teams و Power BI", "Photoshop", "Oracle Database", "Salesforce"], correct: "Outlook و Teams و Power BI", explanation: "لأنه من نفس الشركة، فيتكامل بسلاسة مع حزمة Office 365." },
+            { id: 86, type: "tf", lecture: "البرمجيات", question: "الغرض من نظام CRM هو تحسين علاقة الشركة مع العملاء وتعزيز تجربتهم.", options: ["صح", "خطأ"], correct: "صح", explanation: "ويقوم بتتبع بياناتهم لتحسين استراتيجيات التسويق." },
+            { id: 87, type: "tf", lecture: "البرمجيات", question: "برمجيات تخطيط موارد المؤسسة (ERP) تستخدم لإدارة قسم واحد فقط في الشركة مثل المبيعات.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "أنظمة ERP تربط جميع أقسام المؤسسة (مالية، موارد بشرية، مبيعات، تصنيع) بنظام مركزي واحد." },
+            { id: 88, type: "mcq", lecture: "البرمجيات", question: "أي من التالي يصنف كبرمجيات تطبيقية (Application Software)؟", options: ["نظام Windows", "نظام Linux", "برنامج Microsoft Word", "مترجم لغة بايثون"], correct: "برنامج Microsoft Word", explanation: "البرامج التطبيقية مصممة لأداء مهام محددة للمستخدم النهائي كالكتابة أو التصميم." },
+            { id: 89, type: "tf", lecture: "البرمجيات", question: "نظام التشغيل يعمل كوسيط بين المكونات المادية للحاسب والمستخدم.", options: ["صح", "خطأ"], correct: "صح", explanation: "بدون نظام تشغيل، لن يستطيع المستخدم العادي التعامل مع عتاد الجهاز." },
+            { id: 90, type: "mcq", lecture: "البرمجيات", question: "أنظمة تساعد في تقديم تحليلات وتوقعات لتحسين التسويق والمبيعات وتتبع العميل:", options: ["OS", "CRM", "BIOS", "Antivirus"], correct: "CRM", explanation: "إدارة علاقات العملاء تركز بشكل كامل على بيانات وسلوك العميل." },
+            { id: 91, type: "tf", lecture: "البرمجيات", question: "برنامج تعريف الأجهزة (Device Driver) يعتبر جزءاً من برمجيات النظم.", options: ["صح", "خطأ"], correct: "صح", explanation: "وهو البرنامج الذي يخبر نظام التشغيل بكيفية التعامل مع قطعة عتاد معينة (مثل الطابعة)." },
+            { id: 92, type: "mcq", lecture: "البرمجيات", question: "أي واجهة مستخدم تعتمد على كتابة الأوامر النصية بدلاً من الماوس والرسومات؟", options: ["GUI (الواجهة الرسومية)", "CLI (واجهة سطر الأوامر)", "Touch UI", "Voice UI"], correct: "CLI (واجهة سطر الأوامر)", explanation: "مثل الـ CMD في الويندوز أو Terminal في أنظمة لينكس." },
+            { id: 93, type: "tf", lecture: "البرمجيات", question: "لغات البرمجة تستخدم لإنشاء البرمجيات، وتقسم إلى لغات عالية المستوى ومنخفضة المستوى.", options: ["صح", "خطأ"], correct: "صح", explanation: "لغات مثل بايثون وجافا عالية المستوى ومفهومة للإنسان، ولغة التجميع والآلة منخفضة المستوى." },
+            { id: 94, type: "mcq", lecture: "البرمجيات", question: "المترجم (Compiler) يقوم بـ:", options: ["تحسين الشاشة", "ترجمة الكود المصدر للبرنامج بالكامل إلى لغة الآلة مرة واحدة", "حذف الفيروسات", "كتابة تقارير مبيعات"], correct: "ترجمة الكود المصدر للبرنامج بالكامل إلى لغة الآلة مرة واحدة", explanation: "ليستطيع المعالج فهمها وتنفيذها." },
+            { id: 95, type: "tf", lecture: "البرمجيات", question: "لا توجد فائدة للأنظمة السحابية (Cloud ERP) مقارنة بالأنظمة التقليدية من حيث الوصول عن بعد.", options: ["صح", "خطأ"], correct: "خطأ", explanation: "الأنظمة السحابية تتيح الوصول للنظام من أي مكان في العالم عبر الإنترنت." },
+            { id: 96, type: "mcq", lecture: "البرمجيات", question: "أي من نظم التشغيل التالية يعتبر مفتوح المصدر (Open Source) ويستخدم بكثرة في الخوادم؟", options: ["Windows 11", "Mac OS", "Linux", "iOS"], correct: "Linux", explanation: "لينكس نظام مفتوح المصدر ومجاني ومعروف باستقراره وأمانه." },
+            { id: 97, type: "tf", lecture: "البرمجيات", question: "البرامج الخبيثة (Malware) تعتبر نوعاً من البرمجيات ولكن الغرض منها تدميري.", options: ["صح", "خطأ"], correct: "صح", explanation: "وتشمل الفيروسات وبرامج الفدية والتجسس." },
+            { id: 98, type: "mcq", lecture: "البرمجيات", question: "أي جزء في نظام التشغيل مسؤول عن تنظيم تخصيص مساحة في الـ RAM للبرامج النشطة؟", options: ["إدارة المعالج", "إدارة الذاكرة (Memory Management)", "إدارة الأجهزة", "واجهة المستخدم"], correct: "إدارة الذاكرة (Memory Management)", explanation: "يضمن عدم تداخل البرامج مع بعضها في الذاكرة الرئيسية." },
+            { id: 99, type: "tf", lecture: "البرمجيات", question: "أنظمة ERP تعتبر من برمجيات المؤسسات (Enterprise Software) لأنها مصممة لدعم احتياجات المنظمة ككل.", options: ["صح", "خطأ"], correct: "صح", explanation: "لأنها تدير الموارد بشكل متكامل وتلغي الانعزال بين الإدارات." },
+            { id: 100, type: "mcq", lecture: "البرمجيات", question: "برمجيات تُباع للاستخدام العام وتأتي جاهزة في حزم (مثل مايكروسوفت أوفيس):", options: ["برمجيات مخصصة (Custom Software)", "برمجيات جاهزة (Off-the-shelf Software)", "نظم التشغيل", "برامج المترجمات"], correct: "برمجيات جاهزة (Off-the-shelf Software)", explanation: "تكون مصممة لتناسب احتياجات شريحة واسعة من المستخدمين." }
+        ];
+
+        // ==========================================
+        // 2. STATE VARIABLES
+        // ==========================================
+        let currentQuestions = [];
+        let userAnswers = {};
+        let currentIndex = 0;
+        let timerInterval = null;
+        let timeRemaining = 0; // in seconds
+        let config = {
+            mode: 'exam',
+            type: 'mixed',
+            lecture: 'all',
+            count: 20
+        };
+
+        // ==========================================
+        // 3. CORE FUNCTIONS
+        // ==========================================
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        function startExam() {
+            // Get user preferences
+            config.mode = document.getElementById('exam-mode').value;
+            config.type = document.getElementById('question-type').value;
+            config.lecture = document.getElementById('lecture-filter').value;
+            config.count = parseInt(document.getElementById('question-count').value);
+
+            // Filter questions
+            let filtered = questionBank.filter(q => {
+                let matchType = config.type === 'mixed' ? true : q.type === config.type;
+                let matchLecture = config.lecture === 'all' ? true : q.lecture === config.lecture;
+                return matchType && matchLecture;
+            });
+
+            if (filtered.length === 0) {
+                document.getElementById('setup-error').classList.remove('hidden');
+                return;
+            }
+            
+            document.getElementById('setup-error').classList.add('hidden');
+
+            // Initialize exam state with dynamic slicing based on user choice
+            currentQuestions = shuffleArray([...filtered]).slice(0, config.count);
+            userAnswers = {};
+            currentIndex = 0;
+
+            // Setup UI
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('exam-screen').classList.remove('hidden');
+            
+            // Setup Timer
+            const timerDisplay = document.getElementById('timer-display');
+            if (config.mode === 'exam') {
+                timerDisplay.classList.remove('hidden');
+                timeRemaining = currentQuestions.length * 60; // 1 minute per question
+                startTimer();
+            } else {
+                timerDisplay.classList.add('hidden');
+            }
+
+            renderQuestion();
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam(true); // force finish
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+            const s = (timeRemaining % 60).toString().padStart(2, '0');
+            document.getElementById('time-left').innerText = `${m}:${s}`;
+            
+            // Warning color when < 3 minutes (180s)
+            if (timeRemaining < 180) {
+                document.getElementById('timer-display').classList.remove('text-rose-400', 'bg-slate-800');
+                document.getElementById('timer-display').classList.add('text-white', 'bg-rose-600', 'animate-pulse');
+            }
+        }
+
+        function renderQuestion() {
+            const q = currentQuestions[currentIndex];
+            const qNum = currentIndex + 1;
+            const totalQ = currentQuestions.length;
+
+            // Update Progress
+            document.getElementById('question-counter').innerText = `سؤال ${qNum} من ${totalQ}`;
+            document.getElementById('progress-bar').style.width = `${(qNum / totalQ) * 100}%`;
+
+            // Update Question Header
+            const badge = document.getElementById('question-badge');
+            if (q.type === 'mcq') {
+                badge.innerText = 'اختيار من متعدد';
+                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded bg-indigo-900 text-indigo-300 border border-indigo-700';
+            } else {
+                badge.innerText = 'صح أم خطأ';
+                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded bg-amber-900 text-amber-300 border border-amber-700';
+            }
+
+            document.getElementById('question-text').innerText = q.question;
+
+            // Render Options
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, i) => {
+                const isChecked = userAnswers[currentIndex] === opt ? 'checked' : '';
+                const html = `
+                    <label class="relative block cursor-pointer group">
+                        <input type="radio" name="q_option" value="${opt}" class="peer sr-only" onchange="selectOption('${opt}')" ${isChecked}>
+                        <div class="option-label w-full p-4 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 peer-hover:border-indigo-500 peer-hover:bg-slate-700 flex items-center gap-4">
+                            <div class="w-6 h-6 rounded-full border-2 border-slate-500 flex items-center justify-center peer-checked:border-white transition-colors">
+                                <div class="w-2.5 h-2.5 rounded-full bg-transparent transition-colors"></div>
+                            </div>
+                            <span class="text-lg">${opt}</span>
+                        </div>
+                    </label>
+                `;
+                optsContainer.innerHTML += html;
+            });
+
+            // Need to fix the inner dot for custom radio
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => {
+                if(radio.checked) {
+                    radio.nextElementSibling.querySelector('div > div').classList.remove('bg-transparent');
+                    radio.nextElementSibling.querySelector('div > div').classList.add('bg-white');
+                }
+                radio.addEventListener('change', function() {
+                    // reset all dots
+                    document.querySelectorAll('.option-label div > div').forEach(d => {
+                        d.classList.remove('bg-white');
+                        d.classList.add('bg-transparent');
+                    });
+                    // set active dot
+                    this.nextElementSibling.querySelector('div > div').classList.remove('bg-transparent');
+                    this.nextElementSibling.querySelector('div > div').classList.add('bg-white');
+                });
+            });
+
+            // Update Navigation Buttons
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            document.getElementById('warning-msg').classList.add('hidden');
+
+            if (currentIndex === totalQ - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('hidden');
+            }
+        }
+
+        function selectOption(val) {
+            userAnswers[currentIndex] = val;
+            document.getElementById('warning-msg').classList.add('hidden');
+        }
+
+        function navigate(step) {
+            if (step === 1 && !userAnswers[currentIndex]) {
+                document.getElementById('warning-msg').classList.remove('hidden');
+                return;
+            }
+            currentIndex += step;
+            renderQuestion();
+        }
+
+        function finishExam(isTimeOut = false) {
+            // Check if last question answered (if not timeout)
+            if (!isTimeOut && !userAnswers[currentIndex]) {
+                document.getElementById('warning-msg').classList.remove('hidden');
+                return;
+            }
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            // Calculate Score
+            let correct = 0;
+            let wrong = 0;
+
+            currentQuestions.forEach((q, index) => {
+                if (userAnswers[index] === q.correct) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+
+            const total = currentQuestions.length;
+            const percentage = Math.round((correct / total) * 100);
+
+            // Update Result UI
+            document.getElementById('exam-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('final-percentage').innerText = `${percentage}%`;
+            document.getElementById('correct-count').innerText = correct;
+            document.getElementById('wrong-count').innerText = wrong;
+
+            const circleBorder = document.getElementById('score-circle-border');
+            const msg = document.getElementById('result-message');
+            
+            if (percentage >= 85) {
+                circleBorder.style.borderColor = '#10b981'; // emerald
+                msg.innerText = "ممتاز! أداء استثنائي ينم عن فهم عميق للمنهج.";
+            } else if (percentage >= 65) {
+                circleBorder.style.borderColor = '#f59e0b'; // amber
+                msg.innerText = "جيد جداً. ولكن هناك مجال لمراجعة بعض النقاط.";
+            } else {
+                circleBorder.style.borderColor = '#f43f5e'; // rose
+                msg.innerText = "تحتاج إلى مراجعة المادة العلمية مرة أخرى. لا تيأس!";
+            }
+            
+            if(isTimeOut) {
+                msg.innerText = "انتهى الوقت! " + msg.innerText;
+            }
+        }
+
+        function showReview() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('review-screen').classList.remove('hidden');
+
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+
+            currentQuestions.forEach((q, index) => {
+                const userAns = userAnswers[index] || "لم تتم الإجابة";
+                const isCorrect = userAns === q.correct;
+                
+                const statusColor = isCorrect ? 'text-emerald-400' : 'text-rose-400';
+                const statusBg = isCorrect ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-rose-500/10 border-rose-500/30';
+                const statusIcon = isCorrect 
+                    ? '<svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>'
+                    : '<svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+
+                const html = `
+                    <div class="p-5 rounded-xl border ${statusBg} relative">
+                        <div class="absolute top-5 left-5">${statusIcon}</div>
+                        <h4 class="text-lg font-bold text-white mb-3 pl-8">سؤال ${index + 1}: ${q.question}</h4>
+                        <div class="grid md:grid-cols-2 gap-4 mb-4 text-sm">
+                            <div class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+                                <span class="text-slate-400 block mb-1">إجابتك:</span>
+                                <span class="font-semibold ${statusColor}">${userAns}</span>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+                                <span class="text-slate-400 block mb-1">الإجابة الصحيحة:</span>
+                                <span class="font-semibold text-emerald-400">${q.correct}</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-indigo-900/20 border border-indigo-500/20 rounded-lg text-sm text-indigo-200">
+                            <span class="font-bold block mb-1">التوضيح:</span>
+                            ${q.explanation}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        function goBackToResults() {
+            document.getElementById('review-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+        }
+
+        function resetApp() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('review-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+            
+            // reset logic state
+            if(timerInterval) clearInterval(timerInterval);
+            document.getElementById('timer-display').classList.remove('text-white', 'bg-rose-600', 'animate-pulse');
+            document.getElementById('timer-display').classList.add('text-rose-400', 'bg-slate-800');
+        }
+
+    </script>
+</body>
+</html>
